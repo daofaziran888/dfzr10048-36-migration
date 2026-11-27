@@ -168,7 +168,15 @@ async function submitCreate() {
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
   try {
-    const result = await applyAction(meta.key, Number(row.id), action)
+    let remark: string | undefined
+    if (action === '补录来源时区') {
+      remark = window.prompt('请输入可信来源时区（如 UTC+8、UTC+0）') ?? ''
+      if (!remark.trim()) {
+        errorMessage.value = '已取消：补录来源时区需要填写时区'
+        return
+      }
+    }
+    const result = await applyAction(meta.key, Number(row.id), action, remark)
     if (!result.ok) throw new Error(result.message)
     await reload()
   } catch (error) {
